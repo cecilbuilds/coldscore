@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColdScore — Instant Cold Email Quality Analyzer</title>
+  <meta name="description" content="Paste your cold email. Get an instant quality score with specific fixes. Free. No signup. 100% client-side." />
+  <meta name="keywords" content="cold email checker, email quality score, spam score, cold outreach tool, email analyzer" />
+  <meta property="og:title" content="ColdScore — Score Your Cold Email Before You Hit Send" />
+  <meta property="og:description" content="Free instant cold email quality analyzer. 5 categories, specific fixes, 100% client-side." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; background: #020617; color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid #1e293b; padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { font-size: 24px; }
+    .logo-text { font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+    .tagline { font-size: 13px; color: #64748b; }
+    main {
+      max-width: 1100px; margin: 0 auto; padding: 32px 24px;
+      display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start;
+    }
+    main.has-results { grid-template-columns: 1fr 380px; }
+    h1 {
+      font-size: 32px; font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 4px; line-height: 1.2;
+    }
+    h1 .accent { color: #3b82f6; }
+    .subtitle { color: #94a3b8; font-size: 15px; margin-bottom: 24px; margin-top: 8px; }
+    .subtle { color: #64748b; }
+    label { font-size: 13px; font-weight: 600; color: #94a3b8; display: block; margin-bottom: 6px; }
+    .field { margin-bottom: 12px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px 16px; background: #0f172a;
+      border: 1px solid #1e293b; border-radius: 10px; color: #e2e8f0;
+      font-size: 14px; outline: none; font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #3b82f6; }
+    textarea { line-height: 1.6; resize: vertical; min-height: 240px; }
+    .buttons { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 12px 28px; background: #3b82f6; color: #fff;
+      font-weight: 700; font-size: 15px; border-radius: 10px; border: none;
+      cursor: pointer; transition: background 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary {
+      padding: 12px 20px; background: transparent; color: #64748b;
+      font-weight: 600; font-size: 14px; border-radius: 10px;
+      border: 1px solid #334155; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-secondary:hover { border-color: #64748b; color: #94a3b8; }
+    .results-panel {
+      position: sticky; top: 32px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .score-card {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 24px 20px; background: #0f172a; border-radius: 16px;
+      border: 1px solid #1e293b;
+    }
+    .score-circle { position: relative; width: 140px; height: 140px; }
+    .score-num { font-size: 36px; font-weight: 800; line-height: 1; }
+    .score-grade { font-size: 14px; font-weight: 600; color: #94a3b8; margin-top: 2px; }
+    .score-msg { font-size: 13px; color: #94a3b8; margin-top: 12px; text-align: center; }
+    .cat-bar {
+      background: #0f172a; border-radius: 12px; padding: 16px 20px;
+      cursor: pointer; user-select: none; border: 1px solid #1e293b;
+      transition: border-color 0.2s;
+    }
+    .cat-bar:hover { border-color: #334155; }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cat-label { font-weight: 600; font-size: 14px; color: #e2e8f0; }
+    .cat-score { font-weight: 700; font-size: 14px; }
+    .progress-track { height: 6px; border-radius: 3px; background: #1e293b; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+    .cat-details { margin-top: 14px; }
+    .detail-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; margin-bottom: 4px; line-height: 1.4; }
+    .detail-pass { color: #86efac; }
+    .detail-fail { color: #fca5a5; }
+    .suggestion {
+      font-size: 13px; color: #fbbf24; margin-bottom: 6px;
+      padding: 8px 12px; background: rgba(251,191,36,0.08);
+      border-radius: 8px; border-left: 3px solid #fbbf24; line-height: 1.4;
+    }
+    .error-msg { color: #f97316; margin-top: 16px; font-size: 14px; }
+    footer {
+      text-align: center; padding: 32px 24px; border-top: 1px solid #1e293b;
+      color: #475569; font-size: 13px;
+    }
+    footer a { color: #3b82f6; text-decoration: none; }
+    @media (max-width: 768px) {
+      main.has-results { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .results-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🎯</span>
+      <span class="logo-text">ColdScore</span>
+    </div>
+    <span class="tagline">Free • No signup • 100% client-side</span>
+  </header>
+
+  <main id="app">
+    <div id="input-panel">
+      <h1>Score your cold email<br><span class="accent">before you hit send</span></h1>
+      <p class="subtitle">
+        Paste your email below. Get an instant quality score with specific fixes.
+        <span class="subtle">Your data never leaves your browser.</span>
+      </p>
+      <div class="field">
+        <label for="subject">Subject Line</label>
+        <input type="text" id="subject" placeholder='e.g. "quick question about {{company}}"' />
+      </div>
+      <div class="field">
+        <label for="body">Email Body</label>
+        <textarea id="body" placeholder="Paste your cold email here..." rows="12"></textarea>
+      </div>
+      <div class="buttons">
+        <button class="btn-primary" id="analyze-btn">Analyze Email</button>
+        <button class="btn-secondary" id="sample-btn">Try Sample Email</button>
+      </div>
+      <div id="error-msg" class="error-msg" style="display:none;">Enter a subject line and/or email body to analyze.</div>
+    </div>
+    <div id="results-panel" class="results-panel" style="display:none;"></div>
+  </main>
+
+  <footer>
+    Built by <a href="https://github.com/cecilbuilds" target="_blank" rel="noopener">Cecil</a>.
+    100% client-side. Your emails never leave your browser.
+  </footer>
+
+  <script>
+  // ============ ANALYSIS ENGINE ============
+
+  const SPAM_TRIGGERS = [
+    'free','guaranteed','act now','click here','click below','buy now','order now',
+    'limited time','urgent',"don't miss",'exclusive deal','no obligation','risk free',
+    'risk-free','winner',"you've been selected",'congratulations','earn money','make money',
+    'cash bonus','double your','incredible deal','lowest price','best price','save big',
+    'save up to','discount','special promotion','limited offer','once in a lifetime',
+    'apply now','sign up free','no cost','no fees','no credit card','as seen on',
+    'million dollars','be your own boss','work from home','extra income','financial freedom',
+    'get rich','get paid','money back','please read','see for yourself','take action',
+    "this isn't spam",'this is not spam','what are you waiting for','while supplies last',
+    "you have been chosen","you're a winner",'100% free','100% satisfied',
+    'additional income','affordable','bargain','billing','bonus','cheap','compare rates',
+    'credit','dear friend','drastically reduced','earn extra','eliminate debt','for free',
+    'get it now','gift','giving away','great offer','guarantee','increase sales',
+    'info you requested','instant','investment','join millions','last chance','luxury',
+    'marketing','massive','miracle','mlm','no catch','no experience','no hidden',
+    'no investment','no purchase necessary','no strings','offer expires','only $',
+    'opportunity','order today','outstanding values','prize','profits','promise',
+    'pure profit','sale','sales','satisfaction guaranteed','serious cash','shopper',
+    'special offer','supplies are limited','unlimited','unsolicited','we hate spam',
+    'weight loss','while you sleep','you won','your income'
+  ];
+
+  function analyzeSpam(body, subject) {
+    const fullText = `${subject} ${body}`;
+    const lower = fullText.toLowerCase();
+    const details = [], suggestions = [];
+    let score = 20;
+
+    const foundTriggers = SPAM_TRIGGERS.filter(t => lower.includes(t));
+    if (foundTriggers.length > 0) {
+      const penalty = Math.min(foundTriggers.length * 1.5, 10);
+      score -= penalty;
+      details.push({ check: `Spam trigger words: ${foundTriggers.slice(0,5).join(', ')}${foundTriggers.length > 5 ? ` (+${foundTriggers.length-5} more)` : ''}`, passed: false, impact: penalty });
+      suggestions.push(`Remove spam triggers: ${foundTriggers.slice(0,3).map(t=>'"'+t+'"').join(', ')}. These hurt deliverability.`);
+    } else {
+      details.push({ check: 'No spam trigger words detected', passed: true, impact: 0 });
+    }
+
+    const words = fullText.split(/\s+/).filter(w => w.length > 2);
+    const capsWords = words.filter(w => w === w.toUpperCase() && /[A-Z]/.test(w));
+    const capsRatio = words.length > 0 ? capsWords.length / words.length : 0;
+    if (capsRatio > 0.15) {
+      const penalty = Math.min(capsRatio * 10, 4);
+      score -= penalty;
+      details.push({ check: `${Math.round(capsRatio*100)}% ALL CAPS words (max 15%)`, passed: false, impact: penalty });
+      suggestions.push('Reduce ALL CAPS — triggers spam filters and looks aggressive.');
+    } else {
+      details.push({ check: 'CAPS usage within normal range', passed: true, impact: 0 });
+    }
+
+    const excl = (fullText.match(/!/g) || []).length;
+    if (excl > 1) {
+      const penalty = Math.min(excl, 4);
+      score -= penalty;
+      details.push({ check: `${excl} exclamation marks (max 1)`, passed: false, impact: penalty });
+      suggestions.push('Use at most 1 exclamation mark. Multiple "!" screams spam.');
+    } else {
+      details.push({ check: 'Exclamation marks within limits', passed: true, impact: 0 });
+    }
+
+    const links = (fullText.match(/https?:\/\/|www\./gi) || []).length;
+    if (links > 2) {
+      const penalty = Math.min((links-2)*1.5, 4);
+      score -= penalty;
+      details.push({ check: `${links} links (max 2 for cold email)`, passed: false, impact: penalty });
+      suggestions.push('Keep links to 1-2 max. Multiple links look like marketing blasts.');
+    } else {
+      details.push({ check: `${links} link(s) — good density`, passed: true, impact: 0 });
+    }
+
+    const money = (fullText.match(/\$\d|€\d|£\d|\d+%\s*off/gi) || []).length;
+    if (money > 0) {
+      const penalty = Math.min(money*1.5, 3);
+      score -= penalty;
+      details.push({ check: `${money} price/discount reference(s)`, passed: false, impact: penalty });
+      suggestions.push('Avoid dollar amounts and discounts in cold emails — spam filter triggers.');
+    } else {
+      details.push({ check: 'No price/discount references', passed: true, impact: 0 });
+    }
+
+    return { score: Math.max(0, Math.round(score)), maxScore: 20, label: 'Spam Risk', suggestions, details };
+  }
+
+  const MERGE_PATTERNS = [
+    /\{\{first[_\s]?name\}\}/i, /\{first[_\s]?name\}/i, /\[\[first[_\s]?name\]\]/i,
+    /\{\{company\}\}/i, /\{company\}/i, /\[\[company\]\]/i,
+    /\{\{name\}\}/i, /\{name\}/i, /\{\{last[_\s]?name\}\}/i, /\{last[_\s]?name\}/i
+  ];
+  const PERSONAL_SIGNALS = [
+    { p: /\b(saw|noticed|read|loved|enjoyed)\s+(your|that)\b/i, l: 'observation reference' },
+    { p: /\b(your (post|article|tweet|talk|podcast|video|linkedin))\b/i, l: 'content reference' },
+    { p: /\bcongrats on\b/i, l: 'congratulation trigger' },
+    { p: /\b(your (company|team|product|startup|blog|newsletter))\b/i, l: 'company reference' },
+    { p: /\b(at|with|from)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b/, l: 'named company' },
+    { p: /\byour role as\b/i, l: 'role reference' },
+    { p: /\b(VP|CTO|CEO|CMO|Director|Head of|Manager)\b/i, l: 'title reference' },
+    { p: /\b(fellow|also|like you)\b/i, l: 'common ground' },
+    { p: /\b(industry|sector|space|market|vertical)\b/i, l: 'industry reference' },
+    { p: /\bmutual\b/i, l: 'mutual connection' }
+  ];
+
+  function analyzePersonalization(body, subject) {
+    const fullText = `${subject} ${body}`;
+    const details = [], suggestions = [];
+    let score = 0;
+
+    let hasMerge = MERGE_PATTERNS.some(p => p.test(fullText));
+    const greetName = /\b(hi|hey|hello|dear)\s+[A-Z][a-z]{2,}\b/.test(fullText);
+    if (hasMerge || greetName) {
+      score += 5;
+      details.push({ check: 'Name personalization detected', passed: true, impact: 5 });
+    } else {
+      details.push({ check: 'No name personalization', passed: false, impact: 5 });
+      suggestions.push('Add {{firstName}} or their actual name. Personalized greetings increase reply rates 30%+.');
+    }
+
+    const hasCompany = /\{\{company\}\}|\{company\}|\[\[company\]\]/i.test(fullText) || /\b(your (company|team|org|startup|business|product))\b/i.test(fullText);
+    if (hasCompany) {
+      score += 4;
+      details.push({ check: 'Company/org reference present', passed: true, impact: 4 });
+    } else {
+      details.push({ check: 'No company reference', passed: false, impact: 4 });
+      suggestions.push('Reference their company name or product — shows you did research.');
+    }
+
+    const found = PERSONAL_SIGNALS.filter(s => s.p.test(fullText)).map(s => s.l);
+    if (found.length >= 2) {
+      score += 6;
+      details.push({ check: `Strong personalization: ${found.slice(0,3).join(', ')}`, passed: true, impact: 6 });
+    } else if (found.length === 1) {
+      score += 3;
+      details.push({ check: `Light personalization: ${found[0]}`, passed: true, impact: 3 });
+      suggestions.push('Add a specific observation about their work — "saw your post about X" or "loved your talk on Y".');
+    } else {
+      details.push({ check: 'No personalization signals', passed: false, impact: 6 });
+      suggestions.push('Add a researched observation: reference a specific post, article, or achievement.');
+    }
+
+    const hasSpecific = /\b(specifically|particular|recent|latest|last week|yesterday)\b/i.test(fullText);
+    if (hasSpecific && found.length > 0) {
+      score += 5;
+      details.push({ check: 'Deep personalization with specific details', passed: true, impact: 5 });
+    } else if (found.length > 0) {
+      score += 2;
+      details.push({ check: 'Surface-level personalization (could be deeper)', passed: true, impact: 2 });
+      suggestions.push('Make personalization more specific — mention a specific product feature or metric.');
+    } else {
+      details.push({ check: 'Missing specific research-backed details', passed: false, impact: 5 });
+    }
+
+    return { score: Math.min(20, Math.round(score)), maxScore: 20, label: 'Personalization', suggestions, details };
+  }
+
+  function syllableCount(word) {
+    word = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (word.length <= 3) return 1;
+    word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+    word = word.replace(/^y/, '');
+    const m = word.match(/[aeiouy]{1,2}/g);
+    return m ? m.length : 1;
+  }
+
+  function fleschKincaid(text) {
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const words = text.split(/\s+/).filter(w => w.length > 0);
+    if (!sentences.length || !words.length) return 0;
+    const syl = words.reduce((a, w) => a + syllableCount(w), 0);
+    return 0.39 * (words.length / sentences.length) + 11.8 * (syl / words.length) - 15.59;
+  }
+
+  function analyzeReadability(body) {
+    const details = [], suggestions = [];
+    let score = 20;
+    const words = body.split(/\s+/).filter(w => w.length > 0);
+    const wc = words.length;
+
+    if (wc >= 50 && wc <= 125) {
+      details.push({ check: `${wc} words — ideal range (50-125)`, passed: true, impact: 0 });
+    } else if (wc < 50) {
+      const p = Math.min((50-wc)/10, 3);
+      score -= p;
+      details.push({ check: `${wc} words — too short (aim for 50-125)`, passed: false, impact: p });
+      suggestions.push(`At ${wc} words, your email may feel rushed. Aim for 50-125 words.`);
+    } else if (wc <= 175) {
+      score -= 1;
+      details.push({ check: `${wc} words — slightly long (aim for 50-125)`, passed: false, impact: 1 });
+      suggestions.push('Slightly long. Cut filler phrases — every word should earn its place.');
+    } else {
+      const p = Math.min((wc-125)/25, 5);
+      score -= p;
+      details.push({ check: `${wc} words — too long (aim for 50-125)`, passed: false, impact: p });
+      suggestions.push(`At ${wc} words, most recipients won't read it all. Cut to 125 words max.`);
+    }
+
+    const fk = fleschKincaid(body);
+    if (fk >= 3 && fk <= 8) {
+      details.push({ check: `Reading level: Grade ${fk.toFixed(1)} — easy to scan`, passed: true, impact: 0 });
+    } else if (fk > 8 && fk <= 12) {
+      const p = (fk-8)*0.5;
+      score -= p;
+      details.push({ check: `Reading level: Grade ${fk.toFixed(1)} — too complex (target 5-8)`, passed: false, impact: p });
+      suggestions.push('Simplify your language. Write at a 5th-8th grade level.');
+    } else if (fk > 12) {
+      score -= 4;
+      details.push({ check: `Reading level: Grade ${fk.toFixed(1)} — way too complex`, passed: false, impact: 4 });
+      suggestions.push('Your email reads like a paper. Use simple words. "use" not "utilize."');
+    } else {
+      details.push({ check: `Reading level: Grade ${fk.toFixed(1)}`, passed: true, impact: 0 });
+    }
+
+    const sentences = body.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const avgSL = sentences.length > 0 ? wc / sentences.length : 0;
+    if (avgSL <= 20) {
+      details.push({ check: `Avg sentence: ${avgSL.toFixed(1)} words — good`, passed: true, impact: 0 });
+    } else {
+      const p = Math.min((avgSL-20)*0.5, 4);
+      score -= p;
+      details.push({ check: `Avg sentence: ${avgSL.toFixed(1)} words — too long (max 20)`, passed: false, impact: p });
+      suggestions.push('Break up long sentences. Each sentence = one idea.');
+    }
+
+    const paras = body.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+    const longParas = paras.filter(p => p.split(/[.!?]+/).filter(s => s.trim().length > 0).length > 3);
+    if (longParas.length === 0) {
+      details.push({ check: 'Short paragraphs (1-3 sentences each)', passed: true, impact: 0 });
+    } else {
+      const p = Math.min(longParas.length*1.5, 4);
+      score -= p;
+      details.push({ check: `${longParas.length} paragraph(s) with 4+ sentences`, passed: false, impact: p });
+      suggestions.push('Keep paragraphs to 1-3 sentences. Walls of text kill reply rates on mobile.');
+    }
+
+    const passive = (body.match(/\b(is|are|was|were|been|being|be)\s+(being\s+)?\w+ed\b/gi) || []).length;
+    if (passive > 2) {
+      const p = Math.min(passive*0.5, 3);
+      score -= p;
+      details.push({ check: `${passive} passive voice instances`, passed: false, impact: p });
+      suggestions.push('Use active voice. "We built X" beats "X was built by us."');
+    } else {
+      details.push({ check: 'Active voice dominant', passed: true, impact: 0 });
+    }
+
+    return { score: Math.max(0, Math.round(score)), maxScore: 20, label: 'Readability', suggestions, details };
+  }
+
+  function analyzeSubjectLine(subject) {
+    const details = [], suggestions = [];
+    let score = 20;
+
+    if (!subject || !subject.trim()) {
+      return { score: 0, maxScore: 20, label: 'Subject Line',
+        suggestions: ['Add a subject line! Emails without subjects have terrible open rates.'],
+        details: [{ check: 'No subject line provided', passed: false, impact: 20 }] };
+    }
+
+    const words = subject.trim().split(/\s+/);
+    const wc = words.length;
+
+    if (wc >= 3 && wc <= 7) {
+      details.push({ check: `${wc} words — ideal length (3-7)`, passed: true, impact: 0 });
+    } else if (wc < 3) {
+      score -= 3;
+      details.push({ check: `${wc} word(s) — too short (3-7 ideal)`, passed: false, impact: 3 });
+      suggestions.push('Subject line is too short. Add context to increase open rates.');
+    } else if (wc <= 10) {
+      score -= 1;
+      details.push({ check: `${wc} words — slightly long (3-7 ideal)`, passed: false, impact: 1 });
+      suggestions.push('Trim your subject to 3-7 words. Long subjects get cut off on mobile.');
+    } else {
+      score -= 4;
+      details.push({ check: `${wc} words — too long (3-7 ideal)`, passed: false, impact: 4 });
+      suggestions.push(`Your subject is ${wc} words — mobile shows ~7 max. Cut it down.`);
+    }
+
+    if (subject.length > 60) {
+      score -= 2;
+      details.push({ check: `${subject.length} chars — truncated on mobile (max 60)`, passed: false, impact: 2 });
+      suggestions.push('Keep subject under 60 characters for mobile.');
+    } else {
+      details.push({ check: `${subject.length} chars — fits on mobile`, passed: true, impact: 0 });
+    }
+
+    if (subject === subject.toUpperCase() && /[A-Z]/.test(subject)) {
+      score -= 5;
+      details.push({ check: 'ALL CAPS subject — major spam signal', passed: false, impact: 5 });
+      suggestions.push('NEVER use ALL CAPS subject. It screams spam.');
+    }
+
+    const isLower = subject === subject.toLowerCase() || /^[a-z]/.test(subject);
+    if (isLower) details.push({ check: 'Lowercase/sentence case — feels personal', passed: true, impact: 0 });
+
+    if (/\?$/.test(subject.trim())) {
+      details.push({ check: 'Question format — drives curiosity', passed: true, impact: 0 });
+      score = Math.min(20, score + 1);
+    }
+
+    if (/^(re:|fwd?:)/i.test(subject.trim())) {
+      score -= 4;
+      details.push({ check: 'Fake Re:/Fwd: prefix — deceptive', passed: false, impact: 4 });
+      suggestions.push("Remove Re:/Fwd: prefix. It's a known spam trick.");
+    }
+
+    const emoji = /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/u;
+    if (emoji.test(subject)) {
+      details.push({ check: 'Contains emoji — audience-dependent', passed: true, impact: 0 });
+      suggestions.push('Emojis work for SMBs/creative but may hurt B2B open rates.');
+    }
+
+    const subSpam = ['free','guaranteed','act now','urgent','limited time','last chance',
+      'special offer','exclusive','deal','discount','sale'];
+    const foundSpam = subSpam.filter(t => subject.toLowerCase().includes(t));
+    if (foundSpam.length) {
+      const p = Math.min(foundSpam.length*2, 5);
+      score -= p;
+      details.push({ check: `Spam words in subject: ${foundSpam.join(', ')}`, passed: false, impact: p });
+      suggestions.push(`Remove "${foundSpam[0]}" from subject — red flag for spam filters.`);
+    } else {
+      details.push({ check: 'No spam trigger words in subject', passed: true, impact: 0 });
+    }
+
+    return { score: Math.max(0, Math.round(score)), maxScore: 20, label: 'Subject Line', suggestions, details };
+  }
+
+  function analyzeEngagement(body) {
+    const details = [], suggestions = [];
+    let score = 0;
+
+    const ctaPatterns = [
+      /\b(would you be open|are you open|interested in|want to|like to|up for)\b/i,
+      /\b(let'?s (chat|talk|connect|hop on|jump on|schedule|book|set up))\b/i,
+      /\b(grab (a |some )?(time|coffee|a call|15 min|30 min))\b/i,
+      /\b(free (this|next) (week|monday|tuesday|wednesday|thursday|friday))\b/i,
+      /\b(how about|what about|does .+ work)\b/i,
+      /\b(reply|respond|shoot me|drop me|send me)\b/i,
+      /\b(calendar|calendly|schedule|book a|meeting link)\b/i,
+      /\?$/m
+    ];
+    let ctaCount = ctaPatterns.filter(p => p.test(body)).length;
+    if (ctaCount >= 2) {
+      score += 5;
+      details.push({ check: 'Clear CTA detected', passed: true, impact: 5 });
+    } else if (ctaCount === 1) {
+      score += 3;
+      details.push({ check: 'CTA present but could be stronger', passed: true, impact: 3 });
+      suggestions.push('Make your CTA more specific — "free for a 15-min call Thursday?" beats "let\'s connect."');
+    } else {
+      details.push({ check: 'No clear call-to-action', passed: false, impact: 5 });
+      suggestions.push('Add a specific CTA: "Would you be open to a 15-min call this Thursday?"');
+    }
+
+    if (/\b(\d+\s*min|monday|tuesday|wednesday|thursday|friday|this week|next week|tomorrow)\b/i.test(body)) {
+      score += 3;
+      details.push({ check: 'Time-specific CTA (day/duration)', passed: true, impact: 3 });
+    } else if (ctaCount > 0) {
+      score += 1;
+      details.push({ check: 'CTA lacks time specificity', passed: false, impact: 2 });
+      suggestions.push('Include a specific time frame: "15 min this week" converts better.');
+    }
+
+    const valPat = [
+      /\b(help(ed|ing|s)?( you| your| teams?)?)\b/i,
+      /\b(increase|boost|improve|grow|save|reduce|cut|eliminate|solve|fix)\b/i,
+      /\b(\d+%|\d+x|doubled?|tripled?|halved?)\b/i,
+      /\b(result|outcome|ROI|revenue|growth|savings)\b/i
+    ];
+    const valCount = valPat.filter(p => p.test(body)).length;
+    if (valCount >= 2) {
+      score += 4;
+      details.push({ check: 'Strong value proposition with specifics', passed: true, impact: 4 });
+    } else if (valCount === 1) {
+      score += 2;
+      details.push({ check: 'Some value mentioned but vague', passed: true, impact: 2 });
+      suggestions.push('Quantify your value: "helped 50 companies increase reply rates by 40%."');
+    } else {
+      details.push({ check: 'No clear value proposition', passed: false, impact: 4 });
+      suggestions.push('Lead with value. What specific result do you deliver? Use numbers.');
+    }
+
+    const socialPat = [
+      /\b(companies like|teams at|used by|trusted by|working with)\b/i,
+      /\b(YC|Y Combinator|TechCrunch|Forbes|featured in|as seen)\b/i,
+      /\b(\d+\+?\s*(customers|clients|companies|teams|users|founders))\b/i,
+      /\b(case study|testimonial|review)\b/i
+    ];
+    if (socialPat.some(p => p.test(body))) {
+      score += 4;
+      details.push({ check: 'Social proof / credibility signal present', passed: true, impact: 4 });
+    } else {
+      details.push({ check: 'No social proof', passed: false, impact: 4 });
+      suggestions.push('Add social proof: "helped 200+ SDR teams" or "used by [Name]."');
+    }
+
+    const hardSell = /\b(buy|purchase|sign up|subscribe|pricing|demo|trial)\b/i;
+    const softAsk = /\b(quick question|thought|curious|wondering|would you be open|mind if|worth)\b/i;
+    if (softAsk.test(body) && !hardSell.test(body)) {
+      score += 2;
+      details.push({ check: 'Soft ask — conversational, not salesy', passed: true, impact: 2 });
+    } else if (hardSell.test(body)) {
+      score -= 2;
+      details.push({ check: 'Hard sell language detected', passed: false, impact: 2 });
+      suggestions.push('Soften your ask. "Would you be open to chatting?" beats "Sign up for a demo."');
+    }
+
+    if (/\b(p\.?s\.?|ps:)/i.test(body)) {
+      score += 2;
+      details.push({ check: 'P.S. line — increases read-through', passed: true, impact: 2 });
+    } else {
+      details.push({ check: 'No P.S. line (optional but effective)', passed: true, impact: 0 });
+    }
+
+    return { score: Math.max(0, Math.min(20, Math.round(score))), maxScore: 20, label: 'Engagement Hooks', suggestions, details };
+  }
+
+  function analyzeEmail(subject, body) {
+    if (!body.trim() && !subject.trim()) return null;
+    const spam = analyzeSpam(body, subject);
+    const personalization = analyzePersonalization(body, subject);
+    const readability = analyzeReadability(body);
+    const subjectLine = analyzeSubjectLine(subject);
+    const engagement = analyzeEngagement(body);
+    const total = spam.score + personalization.score + readability.score + subjectLine.score + engagement.score;
+    let grade, color;
+    if (total >= 90) { grade = 'A+'; color = '#22c55e'; }
+    else if (total >= 80) { grade = 'A'; color = '#4ade80'; }
+    else if (total >= 70) { grade = 'B+'; color = '#a3e635'; }
+    else if (total >= 60) { grade = 'B'; color = '#facc15'; }
+    else if (total >= 50) { grade = 'C+'; color = '#fb923c'; }
+    else if (total >= 40) { grade = 'C'; color = '#f97316'; }
+    else if (total >= 30) { grade = 'D'; color = '#ef4444'; }
+    else { grade = 'F'; color = '#dc2626'; }
+    return { totalScore: total, grade, gradeColor: color,
+      categories: { spam, personalization, readability, subjectLine, engagement } };
+  }
+
+  // ============ UI RENDERING ============
+
+  const SAMPLE_SUBJECT = 'quick question about {{company}}';
+  const SAMPLE_BODY = `Hi {{firstName}},
+
+Saw your recent post about scaling outbound — loved the bit about personalization at scale.
+
+We built ColdScore to help SDR teams like yours catch email quality issues before they tank reply rates. Teams using structured email analysis see 30-40% higher response rates.
+
+Would you be open to a quick 15-min call this Thursday to see if it's a fit?
+
+Best,
+Alex
+
+P.S. No pressure at all — happy to share our cold email checklist either way.`;
+
+  function renderResults(result) {
+    const panel = document.getElementById('results-panel');
+    const app = document.getElementById('app');
+    app.classList.add('has-results');
+    panel.style.display = 'flex';
+
+    const circ = 2 * Math.PI * 54;
+    const offset = circ - (result.totalScore / 100) * circ;
+    const msg = result.totalScore >= 80 ? 'Great email! Minor tweaks could push it higher.' :
+                result.totalScore >= 60 ? 'Solid foundation. Fix the flagged issues for better results.' :
+                result.totalScore >= 40 ? 'Needs work. Focus on the red categories below.' :
+                'Major issues detected. Rewrite before sending.';
+
+    const cats = [
+      { key: 'spam', r: result.categories.spam },
+      { key: 'personalization', r: result.categories.personalization },
+      { key: 'readability', r: result.categories.readability },
+      { key: 'subjectLine', r: result.categories.subjectLine },
+      { key: 'engagement', r: result.categories.engagement }
+    ];
+
+    let html = `
+      <div class="score-card">
+        <div class="score-circle">
+          <svg width="140" height="140" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#1e293b" stroke-width="8"/>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="${result.gradeColor}" stroke-width="8"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+              transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.6s ease"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <span class="score-num" style="color:${result.gradeColor}">${result.totalScore}</span>
+            <span class="score-grade">${result.grade}</span>
+          </div>
+        </div>
+        <p class="score-msg">${msg}</p>
+      </div>`;
+
+    for (const { key, r } of cats) {
+      const pct = (r.score / r.maxScore) * 100;
+      const barColor = pct >= 75 ? '#22c55e' : pct >= 50 ? '#facc15' : pct >= 25 ? '#f97316' : '#ef4444';
+      html += `
+      <div class="cat-bar" data-cat="${key}">
+        <div class="cat-header">
+          <span class="cat-label">${r.label}</span>
+          <span class="cat-score" style="color:${barColor}">${r.score}/${r.maxScore}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:${barColor}"></div>
+        </div>
+        <div class="cat-details" style="display:none;">
+          ${r.details.map(d => `
+            <div class="detail-row ${d.passed ? 'detail-pass' : 'detail-fail'}">
+              <span>${d.passed ? '✓' : '✗'}</span>
+              <span>${d.check}</span>
+            </div>
+          `).join('')}
+          ${r.suggestions.length ? '<div style="margin-top:10px;">' + r.suggestions.map(s => `
+            <div class="suggestion">💡 ${s}</div>
+          `).join('') + '</div>' : ''}
+        </div>
+      </div>`;
+    }
+
+    panel.innerHTML = html;
+
+    // Toggle expand
+    panel.querySelectorAll('.cat-bar').forEach(bar => {
+      bar.addEventListener('click', () => {
+        const det = bar.querySelector('.cat-details');
+        det.style.display = det.style.display === 'none' ? 'block' : 'none';
+      });
+    });
+  }
+
+  // ============ EVENT HANDLERS ============
+
+  document.getElementById('analyze-btn').addEventListener('click', () => {
+    const subject = document.getElementById('subject').value;
+    const body = document.getElementById('body').value;
+    const result = analyzeEmail(subject, body);
+    const err = document.getElementById('error-msg');
+    if (result) {
+      err.style.display = 'none';
+      renderResults(result);
+    } else {
+      err.style.display = 'block';
+      document.getElementById('results-panel').style.display = 'none';
+      document.getElementById('app').classList.remove('has-results');
+    }
+  });
+
+  document.getElementById('sample-btn').addEventListener('click', () => {
+    document.getElementById('subject').value = SAMPLE_SUBJECT;
+    document.getElementById('body').value = SAMPLE_BODY;
+    const result = analyzeEmail(SAMPLE_SUBJECT, SAMPLE_BODY);
+    document.getElementById('error-msg').style.display = 'none';
+    if (result) renderResults(result);
+  });
+
+  // Real-time analysis on typing (debounced)
+  let debounceTimer;
+  function debounceAnalyze() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const subject = document.getElementById('subject').value;
+      const body = document.getElementById('body').value;
+      if (subject.trim() || body.trim()) {
+        const result = analyzeEmail(subject, body);
+        if (result) {
+          document.getElementById('error-msg').style.display = 'none';
+          renderResults(result);
+        }
+      }
+    }, 500);
+  }
+  document.getElementById('subject').addEventListener('input', debounceAnalyze);
+  document.getElementById('body').addEventListener('input', debounceAnalyze);
+  </script>
+</body>
+</html>
